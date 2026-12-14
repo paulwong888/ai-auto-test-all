@@ -5,6 +5,7 @@ import json
 import os
 import ssl
 import urllib.error
+import urllib.parse
 import urllib.request
 from typing import Any
 
@@ -16,8 +17,106 @@ DEFAULT_TOPUP_URL = (
     "https://crm-postpaid-api-ogp-sit-crm.apps.ocpuat.three.com.hk"
     "/api/matrixx/THREE/THREE/THREE/null/topupMultipleWallet"
 )
+DEFAULT_TOPUP_URL_PPD = (
+    "https://crm-postpaid-api-ogp-crm.apps.ocpppd.three.com.hk"
+    "/api/matrixx/THREE/THREE/THREE/null/topupMultipleWallet"
+)
+DEFAULT_TOKEN_URL_PPD = (
+    "https://rhsso.apps.ocpppd.three.com.hk/auth/realms/crmweb/protocol/openid-connect/token"
+)
+DEFAULT_TOKEN_URL_SIT = (
+    "https://rhsso.apps.ocpuat.three.com.hk/auth/realms/crmweb/protocol/openid-connect/token"
+)
 
 _CAPTURES: dict[int, dict[str, Any] | None] = {}
+_cached_crm_bearer: str | None = None
+
+
+def _portal_base_lower() -> str:
+    return os.getenv(
+        "PYTEST_BASE_URL",
+        "https://sales-portal-ogp-crm.apps.ocpuat.three.com.hk/",
+    ).lower()
+
+
+def resolve_topup_url() -> str:
+    custom = os.getenv("SALES_PORTAL_TOPUP_URL", "").strip()
+    if custom:
+        return custom
+    if "ocpppd" in _portal_base_lower():
+        return DEFAULT_TOPUP_URL_PPD
+    return DEFAULT_TOPUP_URL
+
+
+def _auto_bearer_enabled() -> bool:
+    if os.getenv("SALES_PORTAL_CRM_API_BEARER", "").strip():
+        return False
+    flag = os.getenv("SALES_PORTAL_CRM_API_AUTO_TOKEN", "").strip().lower()
+    if flag in ("0", "false", "no"):
+        return False
+    if flag in ("1", "true", "yes"):
+        return True
+    return "ocpppd" in _portal_base_lower()
+
+
+def _resolve_token_url() -> str:
+    return (
+        os.getenv("SALES_PORTAL_CRM_API_TOKEN_URL", "").strip()
+        or (DEFAULT_TOKEN_URL_PPD if "ocpppd" in _portal_base_lower() else DEFAULT_TOKEN_URL_SIT)
+    )
+
+
+def _fetch_keycloak_password_token() -> str:
+    from data.account_factory import get_password, get_username
+
+    client_id = os.getenv("SALES_PORTAL_CRM_API_CLIENT_ID", "crm-api").strip()
+    body = urllib.parse.urlencode(
+        {
+            "grant_type": "password",
+            "client_id": client_id,
+            "username": get_username(),
+            "password": get_password(),
+        }
+    ).encode("utf-8")
+    req = urllib.request.Request(
+        _resolve_token_url(),
+        data=body,
+        method="POST",
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=60, context=_topup_ssl_context()) as resp:
+            raw = resp.read().decode("utf-8", errors="replace")
+    except urllib.error.HTTPError as exc:
+        err = exc.read().decode("utf-8", errors="replace") if exc.fp else ""
+        raise AssertionError(
+            f"Keycloak token HTTP {exc.code}: {err[:400]}"
+        ) from exc
+    except urllib.error.URLError as exc:
+        raise AssertionError(f"Keycloak token 网络错误: {exc}") from exc
+    parsed = json.loads(raw)
+    token = str(parsed.get("access_token", "")).strip()
+    if not token:
+        raise AssertionError(f"Keycloak token 响应无 access_token: {parsed}")
+    return token
+
+
+def resolve_crm_api_bearer() -> str:
+    """Cashier topup Bearer：env > PPD 自动 RHSSO（crm-api password grant）。"""
+    global _cached_crm_bearer
+    explicit = os.getenv("SALES_PORTAL_CRM_API_BEARER", "").strip()
+    if explicit:
+        return explicit
+    if _cached_crm_bearer:
+        return _cached_crm_bearer
+    if _auto_bearer_enabled():
+        _cached_crm_bearer = _fetch_keycloak_password_token()
+        return _cached_crm_bearer
+    raise AssertionError(
+        "缺少 SALES_PORTAL_CRM_API_BEARER（crm-api Keycloak Bearer），无法调用 topupMultipleWallet。"
+        " PPD 可设 SALES_PORTAL_CRM_API_AUTO_TOKEN=1（默认在 ocpppd 开启），"
+        "或在 Playwright 项目「运行环境变量」中保存 Bearer。"
+    )
 
 # Angular：PAYMENT_* / DRAFT_* 多在 localStorage[module].common（5g-bb、sim-only、family-plan 等）。
 _READ_STORAGE_KEY_JS = """(key) => {
@@ -250,13 +349,9 @@ def _topup_ssl_context() -> ssl.SSLContext | None:
 
 
 def post_topup_multiple_wallet(page: Page, payload: list[dict[str, Any]] | None = None) -> dict[str, Any]:
-    """POST topupMultipleWallet（Bearer 用 env，勿写死 token）。"""
-    bearer = os.getenv("SALES_PORTAL_CRM_API_BEARER", "").strip()
-    if not bearer:
-        raise AssertionError(
-            "缺少 SALES_PORTAL_CRM_API_BEARER（crm-api Keycloak Bearer），无法调用 topupMultipleWallet"
-        )
-    url = os.getenv("SALES_PORTAL_TOPUP_URL", DEFAULT_TOPUP_URL)
+    """POST topupMultipleWallet（Bearer 用 env 或 PPD 自动换票）。"""
+    bearer = resolve_crm_api_bearer()
+    url = resolve_topup_url()
     body = payload if payload is not None else build_topup_payload(page)
     data = json.dumps(body).encode("utf-8")
     req = urllib.request.Request(

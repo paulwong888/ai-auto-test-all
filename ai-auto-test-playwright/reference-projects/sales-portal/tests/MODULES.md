@@ -35,4 +35,4 @@
 - **Dev (SIT) 门户 / Worker 路径：** [`../README.md`](../README.md)；默认 Base URL 见 `conftest.py` / `pytest.ini`。
 - **运行变量：** Dashboard **项目概览 → 运行环境变量**；本地 shell 覆盖。名称与默认值以 `conftest.py`、`data/*_factory.py`、`helpers/cashier_sit_topup.py` 为准。
 - **数据池：** `data/sim_pool.json`、`data/hkid_pool.json`；Worker `tests/.state/sim_used.json`、`hkid_used.json`（sync 保留）。
-- **双树策略：** PPD 领先、定期 merge 到 dev；允许差异见 ADR-011 — `scripts/check-sales-portal-parity.sh`。
+- **本树已冻结：** 勿改、勿 sync、勿 Run。开发请用 `reference-projects/sales-portal-ppd/` — `docs/decisions/adr-ppd-single-source.md`。

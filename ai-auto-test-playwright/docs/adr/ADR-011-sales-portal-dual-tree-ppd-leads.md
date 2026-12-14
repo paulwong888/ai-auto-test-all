@@ -1,8 +1,8 @@
 # ADR-011: Sales Portal dual tree — PPD leads, merge to dev
 
-**Status:** Accepted  
+**Status:** Superseded by [adr-ppd-single-source.md](../decisions/adr-ppd-single-source.md) (2026-12-14)  
 **Date:** 2026-12-14  
-**Maps:** Agent-readiness AD-2
+**Maps:** Agent-readiness AD-2 (historical)
 
 ## Context
 

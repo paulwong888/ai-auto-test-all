@@ -1,21 +1,22 @@
 # ADR-010: E2E tests — git reference as source of truth
 
-**Status:** Accepted  
+**Status:** Accepted (amended 2026-12-14)  
 **Date:** 2026-12-14  
-**Maps:** Agent-readiness AD-1
+**Maps:** Agent-readiness AD-1  
+**See also:** [adr-ppd-single-source.md](../decisions/adr-ppd-single-source.md)
 
 ## Context
 
-Dashboard Run executes pytest from the Docker worker volume (`/data/projects/.../tests`), not from `reference-projects/` directly. Agents often edit only one copy and claim fixes without syncing.
+Dashboard Run executes pytest from the Docker worker volume (`/data/projects/.../tests`), not from `reference-projects/` directly.
 
 ## Decision
 
-- **Canonical source for versioned test code:** `reference-projects/sales-portal/tests/` and `reference-projects/sales-portal-ppd/tests/`.
-- **Deploy to Run:** after edits, run `scripts/sync-sales-portal-to-worker.sh` or `scripts/sync-sales-portal-ppd-to-worker.sh` before Dashboard Run or declaring success.
-- **Worker-volume-only edits** are an exception (hotfix); back up with `scripts/sync-reference-sales-portal.sh` (worker → reference) before treating Git as authoritative.
-- Sync scripts **preserve** worker `tests/.state/` (`sim_used.json`, `hkid_used.json`).
+- **Canonical source for versioned Sales Portal test code:** `reference-projects/sales-portal-ppd/tests/` only.
+- **Deploy to Run:** after edits, run `scripts/sync-sales-portal-ppd-to-worker.sh` before Dashboard Run or declaring success.
+- **`reference-projects/sales-portal/`** is frozen (no sync, no Run); not a deploy source.
+- Sync script **preserves** worker `tests/.state/` (`sim_used.json`, `hkid_used.json`).
 
 ## Consequences
 
-- Agents must treat unsynced reference edits as **not deployed**.
-- No code-level block prevents editing the volume; enforcement is process + docs + cursor rules.
+- Unsynced PPD reference edits are **not deployed**.
+- Enforcement: `check-sales-portal-frozen.sh`, docs, cursor rules (S3).

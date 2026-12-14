@@ -9,7 +9,7 @@
 
 | 范围 | 入口 |
 |------|------|
-| Sales Portal E2E | [`AGENTS.md`](./AGENTS.md)、ADR [`docs/adr/`](./docs/adr/README.md) |
+| Sales Portal E2E | [`AGENTS.md`](./AGENTS.md)、[`docs/decisions/adr-ppd-single-source.md`](./docs/decisions/adr-ppd-single-source.md)（仅 `sales-portal-ppd`） |
 | 平台实现 / API | 本文件 §2 PRD 索引、`docs/RUN-VNC.md` |
 
 Sales Portal：**手写 POM → sync → Dashboard Run**。Pi codegen/plan/fix 尚未作为生产路径启用。
