@@ -1,10 +1,22 @@
 # ai-auto-test-playwright — Agent 开发指南
 
-> 供 Cursor / 开发 Agent 在本 monorepo 内实施平台代码时使用。被测项目的 Pi 行为准则见 [`templates/project-scaffold/.pi/AGENTS.md`](templates/project-scaffold/.pi/AGENTS.md)。
+> **Sales Portal 测例：** 不要从本文件起步。读 [`AGENTS.md`](./AGENTS.md) + 对应 `reference-projects/sales-portal*/README.md` + 你改动的 spec/POM；**不要默认打开 `PRD*.md`**（ADR-012）。  
+> **平台 server/dashboard/worker 代码：** 继续用本文件与下方 PRD 索引。
+
+> Pi 行为准则（**当前未作为主交付路径**）：[`templates/project-scaffold/.pi/AGENTS.md`](templates/project-scaffold/.pi/AGENTS.md)。
+
+## 0. 当前交付路径（2026-12）
+
+| 范围 | 入口 |
+|------|------|
+| Sales Portal E2E | [`AGENTS.md`](./AGENTS.md)、ADR [`docs/adr/`](./docs/adr/README.md) |
+| 平台实现 / API | 本文件 §2 PRD 索引、`docs/RUN-VNC.md` |
+
+Sales Portal：**手写 POM → sync → Dashboard Run**。Pi codegen/plan/fix 尚未作为生产路径启用。
 
 ## 1. 项目定位
 
-构建 **Web 化 Playwright pytest E2E 自动化平台**，将仓库内已验证的 Skills 工作流平台化：
+构建 **Web 化 Playwright pytest E2E 自动化平台**（长期愿景含录制与 AI 计划；**当前 Sales Portal 见 §0**）：
 
 ```
 上传录制 → AI 生成用例计划 → 人工确认 → 生成 POM 代码 → Worker 执行 → HTML 报告 → fix 分析
@@ -25,21 +37,12 @@
 
 ---
 
-## 2. 文档索引（实施前必读）
+## 2. 文档索引（改平台代码时再读）
 
-| 文档 | 内容 |
-|------|------|
-| [PRD.md](./PRD.md) | MVP 产品需求、API、数据模型、验收标准 |
-| [PRD-MVP-Implementation.md](./PRD-MVP-Implementation.md) | M1–M4 里程碑、**完成状态与实现差异** |
-| [PRD-Phase2.md](./PRD-Phase2.md) | 计划编辑、fix/apply、CI preset |
-| [PRD-Phase2-Implementation.md](./PRD-Phase2-Implementation.md) | Phase 2 实施拆解 |
-| [PRD-Phase3.md](./PRD-Phase3.md) | 队列、Web 录制、Git、RBAC |
-| [PRD-Phase3-Implementation.md](./PRD-Phase3-Implementation.md) | Phase 3 实施拆解 |
-| [PRD-Phase4.md](./PRD-Phase4.md) | Run 期 noVNC（**未实现**，产品 PRD） |
-| [PRD-Phase4-Implementation.md](./PRD-Phase4-Implementation.md) | Phase 4 实施拆解 |
-| [docs/RUN-VNC.md](./docs/RUN-VNC.md) | Run / Record VNC 速查 |
-
-**当前阶段：Phase 2–4 核心已交付（v1.0.0+）** — 含 **Run 期 noVNC**（debug preset + RunPage iframe，Worker websockify + server 代理）。详见 [docs/RUN-VNC.md](./docs/RUN-VNC.md)。
+- **API / 模型 / 验收：** [PRD.md](./PRD.md)  
+- **里程碑与实现差异：** [PRD-MVP-Implementation.md](./PRD-MVP-Implementation.md)、[PRD-Phase2-Implementation.md](./PRD-Phase2-Implementation.md)、[PRD-Phase3-Implementation.md](./PRD-Phase3-Implementation.md)、[PRD-Phase4-Implementation.md](./PRD-Phase4-Implementation.md)  
+- **Run / Record VNC：** [docs/RUN-VNC.md](./docs/RUN-VNC.md)  
+- **Sales Portal ADR：** [docs/adr/README.md](./docs/adr/README.md)
 
 **默认 demo：** `AUTH_DISABLED=true`（docker `.env`），生产需启用 JWT + 项目成员。
 
