@@ -16,7 +16,15 @@ When changing Sales Portal E2E, load **only**:
 
 **Forbidden by default:** `PRD*.md`, editing `reference-projects/sales-portal/**`, `docker/data/projects/sales-portal/`, Pi scaffold unless doing platform/Pi work.
 
-**Porting from frozen SIT:** copy into `sales-portal-ppd` and adapt PPD behavior (SSO, English UI, manual KYC, payment/topup) — never paste verbatim.
+## Porting workflow (frozen SIT → PPD)
+
+When reusing a flow that exists only under `reference-projects/sales-portal/`:
+
+1. Locate the spec, POM, or helper in the frozen SIT tree (read-only).
+2. Copy to the **matching path** under `reference-projects/sales-portal-ppd/`.
+3. Rewrite for PPD: SSO hosts, English UI helpers, manual KYC, payment/topup APIs, `conftest.py` / factories — never paste verbatim.
+4. Run `./scripts/sync-sales-portal-ppd-to-worker.sh`.
+5. Dashboard **Run** on the PPD project (`workspacePath` `/data/projects/sales-portal-ppd`, PPD Target URL).
 
 ## Where things are
 
@@ -28,6 +36,7 @@ When changing Sales Portal E2E, load **only**:
 
 ## Running and verifying
 
+- **Sync checklist (S3):** [`docs/SYNC-CHECKLIST.md`](docs/SYNC-CHECKLIST.md) — complete in the **same agent turn** after PPD test edits.
 - After edits under `reference-projects/sales-portal-ppd/tests/**`, run `./scripts/sync-sales-portal-ppd-to-worker.sh` before claiming a fix or requesting a Dashboard Run.
 - Run `./scripts/check-sales-portal-frozen.sh` before commit/PR; do not modify `reference-projects/sales-portal/`.
 - Do **not** run `sync-sales-portal-to-worker.sh` or Dashboard Run against `/data/projects/sales-portal`.

@@ -43,7 +43,7 @@
 |-------|------------------|
 | S1 Doc scissors (`AGENT.md`, `MODULES.md`) | **Done** (`4187db6`) |
 | S2 | **Replaced:** ~~dual-tree parity~~ → `scripts/check-sales-portal-frozen.sh` (block edits to `sales-portal/`); `check-sales-portal-parity.sh` retired |
-| S3 | **Pending:** sync checklist / cursor rule — **PPD only** (`sync-sales-portal-ppd-to-worker.sh` after every `sales-portal-ppd/tests/**` edit) |
+| S3 | **Done:** `docs/SYNC-CHECKLIST.md`, root `.github/pull_request_template.md` (PPD section), cursor rule S3 steps, `AGENTS.md` link |
 | S4 Split `sim_service_page` | Deferred |
 | S5 More server vitest + CI | Deferred |
 

@@ -1,6 +1,8 @@
 # Sales Portal reference tests (PPD)
 
-Copy of `sales-portal/` for **PPD** environment.
+**唯一开发与维护目录**（SIT `../sales-portal/` 只读冻结）。政策：[`docs/decisions/adr-ppd-single-source.md`](../../docs/decisions/adr-ppd-single-source.md)。改测例后必做同步清单：[`docs/SYNC-CHECKLIST.md`](../../docs/SYNC-CHECKLIST.md)。
+
+PPD environment (pre-production).
 
 | Item | Value |
 |------|--------|

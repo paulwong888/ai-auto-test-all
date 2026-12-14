@@ -1,0 +1,39 @@
+---
+description: Sales Portal PPD 测试改代码后必须 sync 到 worker 卷再 Run
+globs: ai-auto-test-playwright/reference-projects/sales-portal-ppd/**,ai-auto-test-playwright/docker/data/projects/sales-portal-ppd/**
+alwaysApply: false
+---
+
+# Sales Portal 测试：PPD 单树 + 同步
+
+**禁止**编辑或 sync `reference-projects/sales-portal/`（冻结）。见 `ai-auto-test-playwright/docs/decisions/adr-ppd-single-source.md`。
+
+Dashboard / worker **只跑 Docker 卷**，不跑 `reference-projects`。
+
+| 目录 | 用途 |
+|------|------|
+| `ai-auto-test-playwright/reference-projects/sales-portal-ppd/tests/` | **唯一** Git 开发副本 |
+| `docker/data/projects/sales-portal-ppd/tests/` → worker `/data/projects/sales-portal-ppd/tests/` | **Run 实际执行** |
+
+## 改完 reference 后（必须）
+
+```bash
+cd ai-auto-test-playwright
+./scripts/sync-sales-portal-ppd-to-worker.sh
+./scripts/check-sales-portal-frozen.sh
+```
+
+然后再让用户点 Run（PPD 项目，`workspacePath=/data/projects/sales-portal-ppd`）。
+
+## Agent 约定（S3 checklist）
+
+在同一轮对话内，**最后一次**改动 `sales-portal-ppd/tests/**` 之后、宣称修复或请用户 Run **之前**，必须完成：
+
+1. `./scripts/sync-sales-portal-ppd-to-worker.sh`
+2. `./scripts/check-sales-portal-frozen.sh`
+3. 确认 Dashboard 项目是 PPD（`workspacePath=/data/projects/sales-portal-ppd`）
+
+完整清单：`ai-auto-test-playwright/docs/SYNC-CHECKLIST.md`。
+
+- 只编辑 `reference-projects/sales-portal-ppd/tests/**`。
+- 勿运行 `sync-sales-portal-to-worker.sh` 或对 `/data/projects/sales-portal` 做 Run。

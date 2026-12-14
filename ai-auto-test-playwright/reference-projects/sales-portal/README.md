@@ -1,6 +1,6 @@
-# Sales Portal reference tests (SIT) — FROZEN
+# Sales Portal reference tests (SIT)
 
-**Do not edit, sync, or Dashboard Run this tree.** It is a read-only archive (ocpuat/SIT). All development: [`../sales-portal-ppd/`](../sales-portal-ppd/) — see [`docs/decisions/adr-ppd-single-source.md`](../../docs/decisions/adr-ppd-single-source.md).
+**只读参考，不再维护。** Do not edit, sync, or Dashboard Run this tree. Read-only archive (ocpuat/SIT). All development: [`../sales-portal-ppd/`](../sales-portal-ppd/) — see [`docs/decisions/adr-ppd-single-source.md`](../../docs/decisions/adr-ppd-single-source.md).
 
 When porting a flow from here into PPD, copy and **adapt** for pre-production (SSO, English UI, manual KYC, payment APIs) — do not paste verbatim.
 
