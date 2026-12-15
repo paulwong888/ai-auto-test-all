@@ -258,8 +258,12 @@ def _please_sign_here_valid(page: Page) -> bool:
                   for (const root of roots) {
                     for (const pad of root.querySelectorAll('crm-common-signature-pad')) {
                       if (pad.closest('[role=\"dialog\"]')) continue;
-                      for (const input of pad.querySelectorAll('input, textarea')) {
-                        if ((input.value || '').length > 40) return true;
+                      const inputs = [...pad.querySelectorAll('input, textarea')];
+                      if (inputs.length > 0) {
+                        for (const input of inputs) {
+                          if ((input.value || '').length > 40) return true;
+                        }
+                        continue;
                       }
                       const canvas = pad.querySelector('canvas');
                       if (!canvas) continue;

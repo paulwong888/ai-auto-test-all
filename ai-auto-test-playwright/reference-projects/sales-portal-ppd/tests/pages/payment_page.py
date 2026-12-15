@@ -107,7 +107,9 @@ class PaymentPage:
 
     def advance_after_payment_signature(self) -> None:
         """Customer Consent 签名完成后立即点底部 ``>``  toward SIM。"""
-        self.sign_inline()
+        from pages.signature_dialog import _please_sign_here_present
+
+        self.sign_inline(force=_please_sign_here_present(self.page))
         from pages.checkout_helpers import _click_progress_chevron, _sim_visible
 
         if _sim_visible(self.page):
