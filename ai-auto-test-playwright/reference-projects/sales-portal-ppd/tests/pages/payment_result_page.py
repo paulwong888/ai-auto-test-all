@@ -10,6 +10,7 @@ BACK_INDEX_RE = re.compile(r"Back to index", re.I)
 WAITING_RE = re.compile(r"Please wait", re.I)
 SUCCESS_RE = re.compile(r"收款成功|payment.*success|successful|Success", re.I)
 ORDER_PLACED_RE = re.compile(r"Place an order successfully", re.I)
+COMPLETE_ORDER_FAILED_RE = re.compile(r"Complete order failed", re.I)
 
 
 class PaymentResultPage:
@@ -41,6 +42,25 @@ class PaymentResultPage:
     def _back_to_index_button(self):
         return self.page.get_by_role("button", name=BACK_INDEX_RE).first
 
+    def dismiss_step8_failure_alerts(self) -> None:
+        """Complete draft 失败后 toast 会挡住下一轮 Check Payment Status。"""
+        alerts = self.page.get_by_role("alert").filter(has_text=COMPLETE_ORDER_FAILED_RE)
+        if alerts.count() == 0:
+            return
+        for close in (
+            alerts.get_by_role("button", name=re.compile(r"^Close$", re.I)),
+            self.page.get_by_role("button", name=re.compile(r"^Close$", re.I)),
+        ):
+            if close.count() == 0:
+                continue
+            try:
+                if close.first.is_visible():
+                    close.first.click(force=True)
+                    self.page.wait_for_timeout(400)
+                    return
+            except Exception:
+                continue
+
     def is_order_placed_success(self) -> bool:
         body = self.page.locator("body").inner_text()
         if ORDER_PLACED_RE.search(body):
@@ -70,6 +90,19 @@ class PaymentResultPage:
         if self.page.get_by_text(SUCCESS_RE).count() > 0:
             expect(self.page.get_by_text(SUCCESS_RE).first).to_be_visible(timeout=30_000)
             return
+
+        failed = self.page.get_by_role("alert").filter(has_text=COMPLETE_ORDER_FAILED_RE)
+        if failed.count() > 0:
+            try:
+                if failed.first.is_visible():
+                    msg = (failed.first.inner_text() or "").strip()[:500]
+                    raise AssertionError(
+                        f"completeDraftOrder 失败（可轮询重试）: {msg}"
+                    )
+            except AssertionError:
+                raise
+            except Exception:
+                pass
 
         expect(self._back_to_index_button()).to_be_visible(timeout=60_000)
 

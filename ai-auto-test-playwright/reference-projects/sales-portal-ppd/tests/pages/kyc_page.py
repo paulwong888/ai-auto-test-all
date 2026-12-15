@@ -620,20 +620,15 @@ class KycPage:
     def _wait_credit_check_settled(
         self, id_prefix: str, check_digit: str, *, timeout_sec: int = 45
     ) -> bool:
-        """点击 Credit Check 后轮询 OCR/ID 就绪或按钮变为不可点。"""
+        """点击 Credit Check 后轮询：OCR/手工字段就绪且按钮不可点（征信完成）。"""
         self._expand_personal_information()
         for _ in range(timeout_sec):
             self._assert_no_id_errors()
             if self._ocr_ready(id_prefix, check_digit) and not self._credit_check_actionable():
                 return True
-            if self._ocr_ready(id_prefix, check_digit):
-                self.page.wait_for_timeout(500)
-                if not self._credit_check_actionable():
-                    return True
-                return True
             self.page.wait_for_load_state("networkidle")
             self.page.wait_for_timeout(1_000)
-        return self._ocr_ready(id_prefix, check_digit)
+        return self._ocr_ready(id_prefix, check_digit) and not self._credit_check_actionable()
 
     def click_credit_check(self) -> None:
         dismiss_countdown_confirm_dialog(self.page)
@@ -757,7 +752,7 @@ class KycPage:
         self._run_credit_check_until_ready(id_prefix, check_digit)
 
     def _run_credit_check_until_ready(
-        self, id_prefix: str, check_digit: str, *, max_clicks: int = 2
+        self, id_prefix: str, check_digit: str, *, max_clicks: int = 3
     ) -> None:
         for attempt in range(max_clicks):
             if self._ocr_ready(id_prefix, check_digit) and not self._credit_check_actionable():
@@ -775,6 +770,11 @@ class KycPage:
                 f"{f'、校验位 {check_digit!r}' if check_digit else ''}、中英文姓名非空。"
                 f" Credit Check 仍可点={self._credit_check_actionable()}。"
                 f" 当前：{self._ocr_snapshot()}"
+            )
+        if self._credit_check_actionable():
+            raise AssertionError(
+                "Credit Check 点击后按钮仍可点（征信未完成），无法进入后续步骤。"
+                f" ID≈{id_prefix!r}。当前：{self._ocr_snapshot()}"
             )
 
     def ensure_credit_check_done(self) -> None:

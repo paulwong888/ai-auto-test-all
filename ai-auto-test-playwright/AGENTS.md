@@ -54,6 +54,7 @@ When reusing a flow that exists only under `reference-projects/sales-portal/`:
 
 ## Known pitfalls
 
+- **PPD Online Step8:** Gateway may still be UAT/SIT (`wwwuat.three.com.hk`) while the portal is PPD; if payment succeeds in the popup but `Complete order failed` / `completeDraftOrder` never settles, treat as **environment/backend** (payment postback to PPD) — polling in POM cannot fix it; confirm with IT before re-running full Online smokes (burns HKID/SIM in `tests/.state/`). Prefer **Cashier** smoke to validate the rest of the flow meanwhile.
 - Fortress: validate `SALES_PORTAL_FORTRESS_SHOP_ID` on PPD before claiming it works.
 - Do not hard-code Dashboard project UUIDs (ADR-013).
 - Worker needs compose `extra_hosts` for `wwwuat.three.com.hk`.

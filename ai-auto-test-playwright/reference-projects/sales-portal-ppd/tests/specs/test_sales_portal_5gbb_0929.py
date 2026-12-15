@@ -106,9 +106,9 @@ class TestSalesPortal5GBB0929:
             except Exception:
                 pass
         page.bring_to_front()
-        page.wait_for_load_state("domcontentloaded")
+        page.wait_for_load_state("networkidle")
+        step8.complete_online_via_status_check()
         result = PaymentResultPage(page)
-        result.check_payment_status()
         result.close_status_overlay()
         result.back_to_index()
 
@@ -296,10 +296,9 @@ class TestSalesPortal5GBB0929:
             except Exception:
                 pass
         page.bring_to_front()
-        page.wait_for_load_state("domcontentloaded")
-
+        page.wait_for_load_state("networkidle")
+        step8.complete_online_via_status_check()
         result = PaymentResultPage(page)
-        result.check_payment_status()
         result.close_status_overlay()
         result.back_to_index()
 

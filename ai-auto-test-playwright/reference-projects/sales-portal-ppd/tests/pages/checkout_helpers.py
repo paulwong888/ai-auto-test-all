@@ -303,12 +303,15 @@ def proceed_to_sim_step(page: Page) -> None:
     if _sim_visible(page):
         return
     body = page.locator("body").inner_text()
-    if SIGN_HERE_RE.search(body):
-        expand_consent_signature_section(page)
-        _sign_consent_if_still_on_kyc_form(page)
+    if SIGN_HERE_RE.search(body) or _please_sign_here_present(page):
+        from pages.payment_page import PaymentPage
+
+        PaymentPage(page).sign_inline(force=True)
         _dismiss_blocking_overlays(page)
         _click_progress_chevron(page)
         if _sim_visible(page):
+            return
+        if _portal_loading_visible(page) and _wait_sim_step_after_chevron(page):
             return
         body = page.locator("body").inner_text()
     _raise_sim_step_blocked(page, body)

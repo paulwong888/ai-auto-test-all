@@ -566,6 +566,22 @@ def _sign_one_consent_canvas(page: Page, canvas: Locator) -> bool:
     return consent_signature_valid(page)
 
 
+def clear_consent_signature_pads(page: Page) -> None:
+    """清空 Please sign here 区笔迹（canvas 有墨但表单未绑定时重签）。"""
+    expand_consent_signature_section(page)
+    region = _consent_region(page)
+    for label in ("Clear", "Clean"):
+        btn = region.get_by_role("button", name=re.compile(rf"^{label}$", re.I))
+        if btn.count() > 0:
+            try:
+                if btn.first.is_visible():
+                    btn.first.click(force=True)
+                    page.wait_for_timeout(200)
+                    return
+            except Exception:
+                continue
+
+
 def sign_consent_signature(page: Page) -> None:
     """页内 Customer Consent / Please sign here 签名（ICCID 前）。"""
     expand_consent_signature_section(page)

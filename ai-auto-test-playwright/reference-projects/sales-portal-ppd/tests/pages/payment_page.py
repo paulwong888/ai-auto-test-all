@@ -56,12 +56,13 @@ class PaymentPage:
             # Sim Only 等流程可能无弹窗式 Credit Card Signature，仅页内 Consent 签名
             return
         self.signature_button.click()
-        # 录制 sales-portal-5GBB-0929 / saucedemo：弹窗 canvas 单点 → Confirm（勿走通用 stroke）
         dialog = self.page.get_by_role("dialog", name="Credit Card Signature")
         expect(dialog).to_be_visible(timeout=15_000)
         canvas = dialog.locator("canvas").first
         expect(canvas).to_be_visible(timeout=8_000)
-        canvas.click(position={"x": 803, "y": 177}, force=True)
+        from pages.signature_dialog import DIALOG_STROKE_RATIOS, stroke_canvas
+
+        stroke_canvas(canvas, DIALOG_STROKE_RATIOS, fast=True)
         confirm = dialog.get_by_role("button", name="Confirm")
         expect(confirm).to_be_visible(timeout=15_000)
         confirm.click()
@@ -79,14 +80,20 @@ class PaymentPage:
         expect(self.expiration).to_be_visible(timeout=15_000)
         self.expiration.fill(get_expiration_mmyy())
 
-    def sign_inline(self) -> None:
+    def sign_inline(self, *, force: bool = False) -> None:
         """页内条款 canvas 签名（Customer Consent / Please sign here）。"""
-        from pages.signature_dialog import consent_signature_valid, expand_consent_signature_section
+        from pages.signature_dialog import (
+            clear_consent_signature_pads,
+            consent_signature_valid,
+            expand_consent_signature_section,
+        )
 
         resolve_deposit_cart_mismatch(self.page, BASE_URL)
         dismiss_shop_cart_drawer(self.page, BASE_URL)
         expand_consent_signature_section(self.page)
-        if consent_signature_valid(self.page):
+        if force:
+            clear_consent_signature_pads(self.page)
+        elif consent_signature_valid(self.page):
             return
         for _ in range(3):
             sign_consent_signature(self.page)

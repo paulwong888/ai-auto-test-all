@@ -68,6 +68,7 @@ class Step8CompletePage:
     ) -> None:
         result = PaymentResultPage(self.page)
         for _ in range(max_attempts):
+            result.dismiss_step8_failure_alerts()
             if result.is_order_placed_success():
                 return
             check = self.page.get_by_role("button", name=CHECK_STATUS_RE)
@@ -83,6 +84,23 @@ class Step8CompletePage:
                     pass
             self.page.wait_for_timeout(interval_ms)
         raise AssertionError(failure_hint)
+
+    def complete_online_via_status_check(
+        self,
+        max_attempts: int = 18,
+        interval_ms: int = 5_000,
+    ) -> None:
+        """Online：网关付款后轮询 Check Payment Status 直至 Back to index 可见。"""
+        self.expect_waiting_payment()
+        self.page.wait_for_timeout(2_000)
+        self._poll_until_order_placed(
+            max_attempts=max_attempts,
+            interval_ms=interval_ms,
+            failure_hint=(
+                f"Online 支付在 Step8 轮询 {max_attempts} 次仍未完成；"
+                "请确认网关付款已成功且 PPD payment_transaction 已销账。"
+            ),
+        )
 
     def complete_cashier_via_status_check(
         self,
